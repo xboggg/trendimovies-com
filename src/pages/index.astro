@@ -796,15 +796,24 @@ try {
 } catch (e) { latestReviews = []; }
 ---
 
-<BaseLayout title="Watch Movies & TV Series Online Free">
+<BaseLayout title="Movie & TV Guide: Trailers, Ratings and Where to Watch">
   <!-- Hero Section -->
   <!-- SEO H1 -->
-  <h1 class="sr-only">Watch Movies &amp; TV Series Online Free - TrendiMovies</h1>
+  <h1 class="sr-only">Movie &amp; TV Guide: Trailers, Ratings and Where to Watch - TrendiMovies</h1>
   <HeroCarousel
     client:load
     featured={featured}
     trending={heroItems}
   />
+
+  <!-- Shown only while website files are switched off -->
+  {!FILES_ON && (
+    <div class="px-4 pt-4">
+      <p role="note" style="max-width:900px;margin:0 auto;padding:14px 18px;border-radius:12px;background:#f7d000;color:#111;font-size:15px;line-height:1.5;font-weight:600;text-align:center;">
+        Downloads and streaming are no longer available. You can still explore trailers, ratings, news, guides and where to watch.
+      </p>
+    </div>
+  )}
 
   <!-- Trending Movies -->
   {trendingItems.length > 0 && (
