@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'fs';
 import { join } from 'path';
-import { withoutHidden } from './hidden-titles';
+import { withoutHidden, hiddenTitles, type HiddenTitle } from './hidden-titles';
 
 const CACHE_DIR = '/var/www/trendimovies/.cache/tmdb';
 const DEFAULT_TTL = 3600000; // 1 hour in milliseconds
@@ -76,6 +76,16 @@ function getTTL(endpoint: string): number {
   return DEFAULT_TTL;
 }
 
+// Takes hidden titles out of cached data. A title can only be matched when its TMDB number appears in
+// the file's text, so when none does the walk is skipped and the parsed data is returned as it is: the
+// same quick test the fetch filter in middleware.ts already uses. Measured 17 Dec 2026: walking every
+// cached file on every read made ~570 MB of throwaway data every 2 minutes and pushed the site into
+// its PM2 memory limit.
+export function filterHidden<T>(text: string, data: T, list: HiddenTitle[] = hiddenTitles()): T {
+  if (!list.length || !list.some((h) => text.includes(String(h.id)))) return data;
+  return withoutHidden(data, list).data;
+}
+
 // Get cached data
 export function getCache<T>(endpoint: string, params: Record<string, string> = {}): T | null {
   try {
@@ -102,7 +112,7 @@ export function getCache<T>(endpoint: string, params: Record<string, string> = {
       return null;
     }
 
-    return withoutHidden(cached.data as T).data;
+    return filterHidden(fileContent, cached.data as T);
   } catch (error) {
     console.error('Cache read error:', error);
     return null;
@@ -118,8 +128,9 @@ export function getCacheStale<T>(endpoint: string, params: Record<string, string
     const key = getCacheKey(endpoint, params);
     const filePath = join(CACHE_DIR, `${key}.json`);
     if (!existsSync(filePath)) return null;
-    const cached = JSON.parse(readFileSync(filePath, 'utf-8'));
-    return (cached && 'data' in cached) ? withoutHidden(cached.data as T).data : null;
+    const fileContent = readFileSync(filePath, 'utf-8');
+    const cached = JSON.parse(fileContent);
+    return (cached && 'data' in cached) ? filterHidden(fileContent, cached.data as T) : null;
   } catch {
     return null;
   }
