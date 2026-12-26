@@ -274,3 +274,162 @@
 .animate-spin {
   animation: spin 1s linear infinite;
 }
+
+/* Search boxes: these rules are unlayered, so .input's padding beats the
+   pl-9/pl-10 utilities and the magnifier sat on top of the text. */
+.input.pl-9,
+.input.pl-10 {
+  padding-left: 2.5rem;
+}
+
+/* Icons keep their size when the text beside them is long. */
+.admin-main .lucide-icon {
+  flex-shrink: 0;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 767px) {
+  .admin-table th,
+  .admin-table td {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+
+  /* The result of a tap stays in view however far down the list you are. */
+  .admin-notice {
+    position: sticky;
+    top: 84px;
+    z-index: 30;
+    background-color: #141414;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  }
+
+  .phone-filters > .input,
+  .phone-filters > .select {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 40%;
+  }
+
+  .phone-filters > .btn {
+    flex: 1 1 100%;
+  }
+
+  /* Wide tables: each row becomes a card, so nothing hides off the side. */
+  .phone-cards,
+  .phone-cards tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .phone-cards thead {
+    display: none;
+  }
+
+  .phone-cards tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.875rem;
+    border-bottom: 1px solid var(--admin-border);
+  }
+
+  .phone-cards tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .phone-cards tbody tr:hover td,
+  .phone-cards tbody tr.dead-row td {
+    background: transparent;
+  }
+
+  .phone-cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #8a8a8a;
+  }
+
+  .phone-cards tbody td.pc-title {
+    flex: 1 1 100%;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .phone-cards td.pc-first {
+    order: -1;
+  }
+
+  .phone-cards td.pc-pic + td.pc-title,
+  .phone-cards tbody td.pc-beside {
+    flex: 1 1 calc(100% - 5rem);
+  }
+
+  .phone-cards td.pc-check + td.pc-title {
+    flex: 1 1 calc(100% - 3rem);
+  }
+
+  .phone-cards tbody tr.pc-more,
+  .phone-cards td.pc-empty {
+    display: none;
+  }
+
+  .phone-cards tbody td.pc-actions {
+    margin-left: auto;
+  }
+
+  .phone-cards .pc-actions a,
+  .phone-cards .pc-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .phone-cards input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Keep "select all", which lives in the table heading. */
+  .phone-cards.pc-select thead {
+    display: block;
+    padding: 0.875rem;
+    border-bottom: 1px solid var(--admin-border);
+  }
+
+  .phone-cards.pc-select thead tr {
+    display: block;
+  }
+
+  .phone-cards.pc-select thead th {
+    display: none;
+  }
+
+  .phone-cards.pc-select thead th:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.875rem;
+    color: #ccc;
+  }
+
+  .phone-cards.pc-select thead th:first-child::after {
+    content: 'Select all on this page';
+  }
+}

@@ -116,7 +116,7 @@
 <div class="space-y-6">
   <!-- Controls -->
   <div class="flex flex-wrap gap-4 items-center justify-between">
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         on:click={() => triggerScript('sync-series')}
         disabled={triggering !== null}
@@ -158,7 +158,7 @@
   </div>
 
   <!-- Running Processes -->
-  <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+  <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
     <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
       <Activity size={20} class="text-green-500" />
       Running Processes
@@ -171,15 +171,15 @@
     {:else}
       <div class="space-y-3">
         {#each status.runningScripts as proc}
-          <div class="bg-[#0a0a0a] rounded-lg p-4 flex items-center justify-between">
-            <div class="flex items-center gap-4">
-              <div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
-              <div>
-                <p class="font-mono text-sm truncate max-w-md">{proc.command}</p>
+          <div class="bg-[#0a0a0a] rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-start md:items-center gap-4 min-w-0">
+              <div class="w-3 h-3 mt-1 md:mt-0 flex-none rounded-full bg-green-500 animate-pulse"></div>
+              <div class="min-w-0">
+                <p class="font-mono text-sm break-all md:truncate md:max-w-md">{proc.command}</p>
                 <p class="text-xs text-[#666]">PID: {proc.pid}</p>
               </div>
             </div>
-            <div class="flex items-center gap-4 text-sm">
+            <div class="flex items-center gap-4 text-sm flex-none pl-7 md:pl-0">
               <div class="flex items-center gap-1">
                 <Cpu size={14} class="text-[#666]" />
                 <span>{proc.cpu}%</span>
@@ -197,7 +197,7 @@
 
   <!-- Progress Info -->
   {#if status.progress?.seriesSync}
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
         <Clock size={20} class="text-blue-500" />
         Series Sync Progress
@@ -231,8 +231,8 @@
   {/if}
 
   <!-- Logs -->
-  <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
-    <div class="flex items-center justify-between mb-4">
+  <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <h3 class="text-lg font-semibold flex items-center gap-2">
         <Terminal size={20} class="text-purple-500" />
         Logs

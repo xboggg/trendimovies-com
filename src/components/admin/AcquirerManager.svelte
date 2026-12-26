@@ -98,6 +98,9 @@
     poll = setInterval(load, 15000); // keep the queue fresh
   });
   onDestroy(() => { if (poll) clearInterval(poll); });
+
+  // On a phone the queue opens 50 at a time; on a computer all rows show.
+  let phoneLimit = 50;
 </script>
 
 <div class="space-y-6">
@@ -163,7 +166,7 @@
       <p class="text-gray-500 text-sm py-6 text-center">Queue is empty. Paste some titles above.</p>
     {:else}
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="w-full text-sm phone-cards">
           <thead>
             <tr class="text-left text-gray-500 border-b" style="border-color:#2a2a2a;">
               <th class="py-2 pr-3 font-medium">#</th>
@@ -176,20 +179,20 @@
             </tr>
           </thead>
           <tbody>
-            {#each items as it (it.id)}
-              <tr class="border-b" style="border-color:#1f1f1f;">
-                <td class="py-2 pr-3 text-gray-500">{it.id}</td>
-                <td class="py-2 pr-3 text-gray-200 break-all">{it.title}</td>
-                <td class="py-2 pr-3 text-gray-400">{it.content_type || '—'}</td>
-                <td class="py-2 pr-3">
+            {#each items as it, i (it.id)}
+              <tr class="border-b {i >= phoneLimit ? 'pc-more' : ''}" style="border-color:#1f1f1f;">
+                <td class="py-2 pr-3 text-gray-500" data-label="#">{it.id}</td>
+                <td class="py-2 pr-3 text-gray-200 break-all pc-title pc-first pc-beside">{it.title}</td>
+                <td class="py-2 pr-3 text-gray-400" data-label="Type">{it.content_type || '—'}</td>
+                <td class="py-2 pr-3" data-label="Status">
                   <span class="px-2 py-0.5 rounded text-xs font-medium"
                         style="background:{statusColor(it.status)}22; color:{statusColor(it.status)};">
                     {it.status}
                   </span>
                 </td>
-                <td class="py-2 pr-3 text-gray-400 break-all">{it.note || ''}</td>
-                <td class="py-2 pr-3 text-gray-500 whitespace-nowrap">{it.added_at}</td>
-                <td class="py-2">
+                <td class="py-2 pr-3 text-gray-400 break-all {it.note ? '' : 'pc-empty'}" data-label="Note">{it.note || ''}</td>
+                <td class="py-2 pr-3 text-gray-500 whitespace-nowrap" data-label="Added">{it.added_at}</td>
+                <td class="py-2 pc-actions pc-first">
                   <button on:click={() => del(it.id)} disabled={busy}
                     class="w-6 h-6 rounded flex items-center justify-center text-white disabled:opacity-50"
                     style="background:#7f1d1d;" title="Remove">✕</button>
@@ -199,6 +202,13 @@
           </tbody>
         </table>
       </div>
+      {#if items.length > phoneLimit}
+        <button on:click={() => (phoneLimit += 50)}
+          class="md:hidden w-full mt-3 px-4 py-3 rounded-lg text-sm font-medium"
+          style="background: #262626; color: #d4d4d4; border: 1px solid #3a3a3a;">
+          Show more ({phoneLimit} of {items.length} shown)
+        </button>
+      {/if}
     {/if}
   </div>
 </div>

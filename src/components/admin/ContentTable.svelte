@@ -207,7 +207,7 @@
       </div>
     {:else}
       <div class="overflow-x-auto">
-        <table class="admin-table">
+        <table class="admin-table phone-cards">
           <thead>
             <tr>
               <th class="w-12">Poster</th>
@@ -230,31 +230,31 @@
           <tbody>
             {#each items as item}
               <tr>
-                <td>
+                <td class="pc-pic">
                   <img
                     src={getPosterUrl(item.poster_path)}
                     alt={item.title}
                     class="w-10 h-14 rounded object-cover"
                   />
                 </td>
-                <td class="font-medium">{item.title}</td>
-                <td>{item.year || '-'}</td>
+                <td class="font-medium pc-title">{item.title}</td>
+                <td data-label="Year">{item.year || '-'}</td>
 
                 {#if type === 'series'}
-                  <td>
+                  <td data-label="Seasons">
                     <span class="text-blue-400 font-medium">{item.number_of_seasons || '-'}</span>
                   </td>
-                  <td>
+                  <td data-label="Episodes">
                     <span class="text-white font-medium">{item.total_episodes_actual || item.number_of_episodes || '-'}</span>
                   </td>
-                  <td>
+                  <td data-label="Assigned">
                     {#if item.episodes_with_dl > 0}
                       <span class="text-green-400 font-medium">{item.episodes_with_dl}</span>
                     {:else}
                       <span class="text-[#666]">0</span>
                     {/if}
                   </td>
-                  <td>
+                  <td data-label="Remaining">
                     {#if item.episodes_without_dl > 0}
                       <span class="text-red-400 font-medium">{item.episodes_without_dl}</span>
                     {:else}
@@ -264,7 +264,7 @@
                 {/if}
 
                 {#if type === 'movies'}
-                  <td>
+                  <td data-label="Quality">
                     <div class="flex flex-wrap gap-1">
                       {#if item.qualities && item.qualities.length > 0}
                         {#each item.qualities.sort() as q}
@@ -282,7 +282,7 @@
                   </td>
                 {/if}
 
-                <td>
+                <td data-label="DDL">
                   {#if type === 'series' ? item.episodes_with_dl > 0 : item.has_downloads}
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-500/20 text-green-400">
                       <Check size={12} class="mr-1" /> Yes
@@ -294,13 +294,13 @@
                   {/if}
                 </td>
 
-                <td>
+                <td data-label="Views">
                   <span class="{(item.real_views || item.view_count || 0) > 0 ? 'text-white font-medium' : 'text-[#444]'}">
                     {(item.real_views || item.view_count || 0).toLocaleString()}
                   </span>
                 </td>
 
-                <td>
+                <td class="pc-actions">
                   <div class="flex flex-col gap-1">
                     <div class="flex gap-1">
                       <a
@@ -345,7 +345,7 @@
       </div>
 
       <!-- Pagination -->
-      <div class="flex items-center justify-between p-4 border-t border-[#2a2a2a]">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-[#2a2a2a]">
         <div class="text-sm text-[#666]">
           Page {page} of {totalPages} ({total.toLocaleString()} total)
         </div>

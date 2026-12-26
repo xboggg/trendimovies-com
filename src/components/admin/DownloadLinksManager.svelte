@@ -430,20 +430,20 @@
 
   <!-- Messages -->
   {#if error}
-    <div class="bg-red-500/10 border border-red-500/20 rounded-lg p-4 flex items-center gap-3 text-red-400">
+    <div class="admin-notice bg-red-500/10 border border-red-500/20 rounded-lg p-4 flex items-center gap-3 text-red-400">
       <AlertCircle class="w-5 h-5" />
       {error}
     </div>
   {/if}
 
   {#if success}
-    <div class="bg-green-500/10 border border-green-500/20 rounded-lg p-4 text-green-400">
+    <div class="admin-notice bg-green-500/10 border border-green-500/20 rounded-lg p-4 text-green-400">
       {success}
     </div>
   {/if}
 
   <!-- Results -->
-  <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+  <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-3 sm:p-6">
     <div class="flex justify-between items-center mb-4">
       <h3 class="text-lg font-semibold">Download Links</h3>
       <span class="text-sm text-[#888]">{total.toLocaleString()} total</span>
@@ -457,7 +457,7 @@
       <p class="text-center py-12 text-[#666]">No download links found</p>
     {:else}
       <div class="overflow-x-auto">
-        <table class="admin-table">
+        <table class="admin-table phone-cards">
           <thead>
             <tr>
               <th>ID</th>
@@ -475,17 +475,17 @@
           <tbody>
             {#each links as link}
               <tr class={link.is_active ? '' : 'dead-row'}>
-                <td class="font-mono text-sm">{link.id}</td>
-                <td>
+                <td class="font-mono text-sm" data-label="ID">{link.id}</td>
+                <td data-label="Type">
                   <span class={`badge ${link.content_type === 'movie' ? 'badge-error' : 'badge-success'}`}>
                     {link.content_type}
                   </span>
                 </td>
-                <td class="max-w-[200px] truncate" title={link.content_title || `ID: ${link.content_id}`}>
+                <td class="max-w-[200px] truncate pc-title pc-first" title={link.content_title || `ID: ${link.content_id}`}>
                   {link.content_title || link.content_id}
                 </td>
-                <td class="capitalize">{link.source}</td>
-                <td>
+                <td class="capitalize" data-label="Source">{link.source}</td>
+                <td data-label="Quality">
                   <span class={`badge ${
                     link.quality === '720p' ? 'badge-success' :
                     link.quality === '1080p' ? 'badge-info' : 'badge-warning'
@@ -493,15 +493,15 @@
                     {link.quality}
                   </span>
                 </td>
-                <td>{link.file_size || '-'}</td>
-                <td class="font-semibold">{link.views == null ? '—' : link.views.toLocaleString()}</td>
-                <td class="whitespace-nowrap text-sm" style="color: var(--text-secondary, #9ca3af);">{link.created_at ? new Date(link.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td>
-                <td>
+                <td data-label="Size">{link.file_size || '-'}</td>
+                <td class="font-semibold" data-label="Views">{link.views == null ? '—' : link.views.toLocaleString()}</td>
+                <td class="whitespace-nowrap text-sm" data-label="Added" style="color: var(--text-secondary, #9ca3af);">{link.created_at ? new Date(link.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td>
+                <td data-label="Status">
                   <span class={`badge ${link.is_active ? 'badge-success' : 'badge-error'}`}>
                     {link.is_active ? 'Active' : 'Inactive'}
                   </span>
                 </td>
-                <td>
+                <td class="pc-actions">
                   <div class="flex items-center gap-2">
                     <a
                       href={link.url}
@@ -569,7 +569,7 @@
     class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
     on:click|self={closeEdit}
   >
-    <div class="bg-[#141414] border border-[#2a2a2a] rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="bg-[#141414] border border-[#2a2a2a] rounded-xl p-4 sm:p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
         <h3 class="text-lg font-semibold">Edit Download Link #{editingLink.id}</h3>
         <button on:click={closeEdit} class="p-1 hover:bg-[#333] rounded-lg" title="Close">

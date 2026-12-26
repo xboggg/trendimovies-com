@@ -196,7 +196,7 @@
 <div class="space-y-4">
   <!-- Filters -->
   <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 space-y-3">
-    <div class="flex flex-wrap gap-3">
+    <div class="flex flex-wrap gap-3 phone-filters">
       <div class="flex-1 min-w-[200px] relative">
         <Search size={16} class="absolute left-3 top-1/2 -translate-y-1/2 text-[#666]" />
         <input
@@ -292,7 +292,7 @@
       <div class="p-8 text-center text-[#666]">No files found</div>
     {:else}
       <div class="overflow-x-auto">
-        <table class="admin-table">
+        <table class="admin-table phone-cards pc-select">
           <thead>
             <tr>
               <th class="w-8">
@@ -310,8 +310,8 @@
           <tbody>
             {#each files as f}
               <tr class={f.assigned ? 'bg-green-500/5' : ''}>
-                <td><input type="checkbox" checked={selected.has(f.id)} on:change={() => toggleSelect(f.id)} /></td>
-                <td class="font-mono text-xs break-all max-w-md">
+                <td class="pc-check"><input type="checkbox" aria-label="Select this file" checked={selected.has(f.id)} on:change={() => toggleSelect(f.id)} /></td>
+                <td class="font-mono text-xs break-all max-w-md pc-title">
                   {f.file_name}
                   {#if f.dup_count && f.dup_count > 1}
                     <span class="ml-2 px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-400">DUP ×{f.dup_count}</span>
@@ -326,11 +326,11 @@
                     {/if}
                   {/if}
                 </td>
-                <td>{f.year || '-'}</td>
-                <td>{f.quality || '-'}</td>
-                <td>{f.language || '-'}</td>
-                <td>{formatSize(f.file_size)}</td>
-                <td>
+                <td data-label="Year">{f.year || '-'}</td>
+                <td data-label="Quality">{f.quality || '-'}</td>
+                <td data-label="Language">{f.language || '-'}</td>
+                <td data-label="Size">{formatSize(f.file_size)}</td>
+                <td data-label="Assigned">
                   {#if f.assigned}
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-green-500/20 text-green-400">
                       <CheckCircle2 size={12} /> {f.assigned_label}
@@ -339,7 +339,7 @@
                     <span class="text-[#444] text-xs">Not assigned</span>
                   {/if}
                 </td>
-                <td>
+                <td data-label="Status">
                   {#if f.telegram_deleted_at}
                     <span class="text-[10px] text-red-500">Deleted from TG</span>
                   {:else if f.is_deleted}
@@ -354,7 +354,7 @@
         </table>
       </div>
 
-      <div class="flex items-center justify-between p-4 border-t border-[#2a2a2a]">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-[#2a2a2a]">
         <div class="text-sm text-[#666]">Page {page} of {totalPages} ({total.toLocaleString()} total)</div>
         <div class="flex gap-2">
           <button on:click={prevPage} disabled={page <= 1} class="btn btn-secondary"><ChevronLeft size={18} /> Previous</button>

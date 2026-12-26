@@ -70,7 +70,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
 
   <!-- Daily Trend Chart -->
   {analytics.dailyTrend && analytics.dailyTrend.length > 0 && (
-  <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6 mb-8">
+  <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6 mb-8">
     <h3 class="text-lg font-semibold mb-4">Daily Traffic (Last 14 Days)</h3>
     <div class="overflow-x-auto">
       <div class="flex items-end gap-1 h-40 min-w-[600px]">
@@ -98,7 +98,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
 
   <!-- DDL Coverage -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <h3 class="text-lg font-semibold mb-4">Movie DDL Coverage</h3>
       <div class="mb-4">
         <div class="flex justify-between text-sm mb-2">
@@ -121,7 +121,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
       </div>
     </div>
 
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <h3 class="text-lg font-semibold mb-4">Episode DDL Coverage</h3>
       <div class="mb-4">
         <div class="flex justify-between text-sm mb-2">
@@ -147,7 +147,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
 
   <!-- Country & Device Breakdown -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <h3 class="text-lg font-semibold mb-4">Top Countries (30 Days)</h3>
       <div class="space-y-2">
         {(analytics.viewsByCountry || []).map((c: any, i: number) => {
@@ -160,7 +160,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
               <div class="flex-1 h-5 bg-[#0a0a0a] rounded overflow-hidden">
                 <div class="h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded" style={`width: ${width}%`}></div>
               </div>
-              <span class="text-sm text-[#a0a0a0] w-16 text-right">{c.views.toLocaleString()}</span>
+              <span class="text-sm text-[#a0a0a0] w-20 text-right">{c.views.toLocaleString()}</span>
             </div>
           );
         })}
@@ -170,7 +170,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
       </div>
     </div>
 
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <h3 class="text-lg font-semibold mb-4">Device Breakdown (30 Days)</h3>
       <div class="space-y-3">
         {(analytics.viewsByDevice || []).map((d: any) => {
@@ -234,7 +234,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
 
   <!-- Link Counts -->
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-[#666] mb-1">Movie Download Links</p>
@@ -245,7 +245,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
         </div>
       </div>
     </div>
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-[#666] mb-1">Episode Download Links</p>
@@ -260,7 +260,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
 
   <!-- Top Viewed Content (paginated, 10 per page) -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <h3 class="text-lg font-semibold mb-4">Top Viewed Movies (30 Days)</h3>
       <DataTable
         client:load
@@ -276,7 +276,7 @@ const episodeDDLPercent = stats.totals.episodes > 0
       />
     </div>
 
-    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-6">
+    <div class="bg-[#141414] rounded-xl border border-[#2a2a2a] p-4 sm:p-6">
       <h3 class="text-lg font-semibold mb-4">Top Viewed Series (30 Days)</h3>
       <DataTable
         client:load

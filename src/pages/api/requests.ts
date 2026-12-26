@@ -83,11 +83,50 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
 };
 
-export const GET: APIRoute = async ({ url }) => {
+// Search text -> a PostgREST filter. Each word must appear in order; %, _ and
+// quotes are matched as typed. Looks at the requested title, the notes (they
+// hold the Telegram user) and, for linked requests, the real film title that
+// the list shows instead of what was typed.
+async function searchFilter(text: string): Promise<string> {
+  const words = text.replace(/\*/g, ' ').trim().slice(0, 100).split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  const pattern = '*' + words.map((w) => w.replace(/[\\%_]/g, '\\$&')).join('*') + '*';
+  const quoted = '"' + pattern.replace(/[\\"]/g, '\\$&') + '"';
+  const parts = [`title.ilike.${quoted}`, `notes.ilike.${quoted}`];
+  try {
+    const linkedRes = await fetch(
+      `${POSTGREST_URL}/content_requests?tmdb_id=not.is.null&select=tmdb_id`,
+      { headers: { 'Accept-Profile': 'public' } }
+    );
+    const linked = linkedRes.ok ? await linkedRes.json() : [];
+    const ids = [...new Set(linked.map((r: any) => r.tmdb_id))];
+    if (ids.length) {
+      const movieRes = await fetch(
+        `${POSTGREST_URL}/movies?tmdb_id=in.(${ids.join(',')})&title=ilike.${encodeURIComponent(pattern)}&select=tmdb_id`,
+        { headers: { 'Accept-Profile': 'public' } }
+      );
+      const found = movieRes.ok ? await movieRes.json() : [];
+      if (found.length) parts.push(`tmdb_id.in.(${found.map((m: any) => m.tmdb_id).join(',')})`);
+    }
+  } catch {
+    // The linked-title lookup is a bonus; the typed title is still searched.
+  }
+  return `&or=(${encodeURIComponent(parts.join(','))})`;
+}
+
+export const GET: APIRoute = async ({ url, request }) => {
   const status = url.searchParams.get('status') || '';
   const page = parseInt(url.searchParams.get('page') || '1');
   const limit = parseInt(url.searchParams.get('limit') || '50');
   const offset = (page - 1) * limit;
+  const q = (url.searchParams.get('q') || '').trim();
+
+  // The plain list is read by the bot without a login; searching people's
+  // requests is for the admin page only.
+  if (q) {
+    const authError = requireAuth(request);
+    if (authError) return authError;
+  }
 
   try {
     let queryUrl = `${POSTGREST_URL}/content_requests?select=*&order=created_at.desc&offset=${offset}&limit=${limit}`;
@@ -96,6 +135,12 @@ export const GET: APIRoute = async ({ url }) => {
     if (status) {
       queryUrl += `&status=eq.${status}`;
       countUrl += `&status=eq.${status}`;
+    }
+
+    if (q) {
+      const filter = await searchFilter(q);
+      queryUrl += filter;
+      countUrl += filter;
     }
 
     const [dataRes, countRes] = await Promise.all([

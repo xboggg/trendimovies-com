@@ -138,6 +138,8 @@
   /* Mobile styles */
   @media (max-width: 1024px) {
     .admin-sidebar {
+      height: 100vh;
+      height: 100dvh; /* keeps Logout above the phone's own bottom bar */
       transform: translateX(-100%);
       transition: transform 0.3s ease;
     }

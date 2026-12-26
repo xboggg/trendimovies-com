@@ -135,7 +135,7 @@
     <p class="muted" style="margin:0 0 10px;">New films draw most copyright notices. While this is ON, a film released less than the number of days below is <b>not linked for the first time</b>. Films already on the site stay as they are.</p>
     <div class="row">
       <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" bind:checked={hold.enabled} /> Hold new releases</label>
-      <input type="number" min="0" max="3650" bind:value={hold.days} style="width:90px;background:#0f1117;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:8px;color:#fff;" /> <span class="muted" style="align-self:center;">days</span>
+      <input type="number" min="0" max="3650" bind:value={hold.days} style="width:90px;background:#0f1117;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:8px;color:#fff;" /> <span class="muted" style="align-self:center;white-space:nowrap;">days</span>
       <button class="btn" on:click={saveHold}>Save</button>
     </div>
     {#if holdMsg}<p class="muted">{holdMsg}</p>{/if}

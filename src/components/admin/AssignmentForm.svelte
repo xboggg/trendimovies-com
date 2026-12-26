@@ -259,12 +259,12 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
   <!-- Left Panel: File Selection -->
-  <div class="space-y-6">
+  <div class="space-y-6 min-w-0">
     <!-- Source Selection -->
-    <div class="bg-[#1a1a1a] rounded-xl p-6 border border-[#2a2a2a]">
+    <div class="bg-[#1a1a1a] rounded-xl p-4 sm:p-6 border border-[#2a2a2a]">
       <h3 class="text-lg font-semibold mb-4">1. Select Source</h3>
 
-      <div class="flex gap-2 mb-4">
+      <div class="flex flex-wrap gap-2 mb-4">
         <button
           on:click={() => source = 'telegram'}
           class="px-4 py-2 rounded-lg font-medium transition-colors {source === 'telegram' ? 'bg-[#e50914] text-white' : 'bg-[#2a2a2a] text-gray-400 hover:bg-[#333]'}"
@@ -288,7 +288,7 @@
       <!-- Quality Selection -->
       <div class="mb-4">
         <label class="text-sm text-gray-400 block mb-2">Quality</label>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           {#each ['720p', '1080p', '2160p', 'hdrip', '540p', '480p'] as q}
             <button
               on:click={() => selectedQuality = q}
@@ -309,7 +309,7 @@
               type="text"
               bind:value={telegramQuery}
               placeholder="Enter movie/series title..."
-              class="flex-1 bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#e50914]"
+              class="flex-1 min-w-0 bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#e50914]"
               on:keydown={(e) => e.key === 'Enter' && searchTelegram()}
             />
             <button
@@ -338,7 +338,7 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     <p class="text-sm font-medium truncate">{file.file_name}</p>
-                    <div class="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-xs text-gray-500">
                       <span class="px-2 py-0.5 bg-[#2a2a2a] rounded">{file.quality}</span>
                       <span>{formatFileSize(file.file_size)}</span>
                       {#if file.year}
@@ -384,9 +384,9 @@
   </div>
 
   <!-- Right Panel: Content Selection -->
-  <div class="space-y-6">
+  <div class="space-y-6 min-w-0">
     <!-- TMDB Search -->
-    <div class="bg-[#1a1a1a] rounded-xl p-6 border border-[#2a2a2a]">
+    <div class="bg-[#1a1a1a] rounded-xl p-4 sm:p-6 border border-[#2a2a2a]">
       <h3 class="text-lg font-semibold mb-4">2. Select Content</h3>
 
       {#if selectedContent}
@@ -471,7 +471,7 @@
             type="text"
             bind:value={searchQuery}
             placeholder="Search TMDB for movie or series..."
-            class="flex-1 bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#e50914]"
+            class="flex-1 min-w-0 bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#e50914]"
             on:keydown={(e) => e.key === 'Enter' && searchTmdb()}
           />
           <button
@@ -523,7 +523,7 @@
     </div>
 
     <!-- Assignment Summary & Submit -->
-    <div class="bg-[#1a1a1a] rounded-xl p-6 border border-[#2a2a2a]">
+    <div class="bg-[#1a1a1a] rounded-xl p-4 sm:p-6 border border-[#2a2a2a]">
       <h3 class="text-lg font-semibold mb-4">3. Assign Link</h3>
 
       <!-- Summary -->
@@ -546,9 +546,9 @@
             {/if}
           </span>
         </div>
-        <div class="flex justify-between">
+        <div class="flex justify-between gap-3">
           <span class="text-gray-500">Content:</span>
-          <span class="font-medium">
+          <span class="font-medium text-right min-w-0 break-words">
             {selectedContent?.title || 'Not selected'}
             {#if contentType === 'episode' && selectedEpisode}
               S{selectedSeason}E{selectedEpisode.episode_number}

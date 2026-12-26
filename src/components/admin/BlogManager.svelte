@@ -91,7 +91,7 @@
 </script>
 
 <div class="mb-6 flex items-center justify-between flex-wrap gap-4">
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2">
     {#each [['all', `All (${posts.length})`], ['draft', `Drafts (${draftCount})`], ['published', `Published (${pubCount})`]] as [key, label]}
       <button
         class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
@@ -114,10 +114,10 @@
 {:else}
   <div class="space-y-3">
     {#each paged as p (p.id)}
-      <div class="flex items-center gap-4 p-4 rounded-xl border" style="border-color:#2a2a2a; background:#141414;">
+      <div class="flex flex-wrap md:flex-nowrap items-start md:items-center gap-4 p-4 rounded-xl border" style="border-color:#2a2a2a; background:#141414;">
         <img src={cover(p.cover_image)} alt="" class="w-14 h-14 object-cover rounded-lg flex-none" style="box-shadow:0 4px 12px rgba(0,0,0,.4);" />
         <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2 mb-1">
+          <div class="flex flex-wrap md:flex-nowrap items-center gap-x-2 gap-y-1 mb-1">
             <span class="text-xs font-bold px-2 py-0.5 rounded-full"
               class:bg-green-900={p.status === 'published'} class:text-green-300={p.status === 'published'}
               class:bg-amber-900={p.status === 'draft'} class:text-amber-300={p.status === 'draft'}>
@@ -126,10 +126,10 @@
             {#if p.angle}<span class="text-xs text-[#777]">{p.angle.replace(/_/g, ' ')}</span>{/if}
             {#if p.tags?.length}<span class="text-xs text-[#8a8fa0]">{p.tags.join(', ')}</span>{/if}
           </div>
-          <div class="font-semibold text-white truncate">{p.title}</div>
+          <div class="font-semibold text-white break-words md:truncate">{p.title}</div>
           <div class="text-xs text-[#666] mt-1">Created {fmt(p.created_at)}{p.published_at ? ` · Published ${fmt(p.published_at)}` : ''}</div>
         </div>
-        <div class="flex items-center gap-2 flex-none">
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto flex-none">
           <a href={`/blog/${p.slug}?preview=1`} target="_blank" rel="noopener"
              class="px-3 py-2 text-sm rounded-lg bg-[#222] text-white hover:bg-[#2e2e2e] transition-colors">Preview ↗</a>
           <button on:click={() => openEdit(p)}
@@ -203,5 +203,7 @@
   .edit-cancel{background:#222;color:#ccc;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:600}
   .edit-save{background:#e50914;color:#fff;border:none;padding:10px 24px;border-radius:10px;cursor:pointer;font-weight:700}
   .edit-save:disabled{opacity:.6}
-  @media(max-width:640px){.edit-grid{grid-template-columns:1fr 1fr}}
+  .edit-grid label,.edit-grid input{min-width:0}
+  .edit-grid input{width:100%}
+  @media(max-width:640px){.edit-grid{grid-template-columns:1fr 1fr}.edit-overlay{padding:16px 10px}.edit-head{padding:16px}.edit-body{padding:16px}.edit-foot{padding:14px 16px}}
 </style>

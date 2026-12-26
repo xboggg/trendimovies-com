@@ -191,7 +191,7 @@
     <div class="space-y-3">
       {#each comments as c (c.id)}
         <div class="p-4 rounded-xl border" style="border-color:#2a2a2a; background:#141414;">
-          <div class="flex items-center gap-2 mb-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 mb-2 text-xs">
             <span class="font-bold px-2 py-0.5 rounded-full" class:bg-amber-900={c.status==='pending'} class:text-amber-300={c.status==='pending'} class:bg-green-900={c.status==='visible'} class:text-green-300={c.status==='visible'}>{c.status === 'pending' ? 'PENDING' : 'VISIBLE'}</span>
             <span class="font-semibold text-white">{c.author}</span>
             {#if c.parent_id}<span class="text-[#777]">↳ reply</span>{/if}
@@ -200,7 +200,7 @@
             <span class="text-[#555] ml-auto">{cfmt(c.created_at)}</span>
           </div>
           <p class="text-sm text-[#dcdae0] whitespace-pre-wrap break-words mb-3">{c.body}</p>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             {#if c.status === 'pending'}
               <button disabled={cmBusy===c.id} on:click={() => cmAct(c.id, 'comment_approve')} class="px-3 py-1.5 text-sm rounded-lg bg-green-700 text-white hover:bg-green-600 disabled:opacity-50 font-medium">Approve</button>
             {/if}
@@ -215,7 +215,7 @@
 {:else}
 
 <div class="mb-6 flex items-center justify-between flex-wrap gap-4">
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2">
     {#each [['all', `All (${reviews.length})`], ['draft', `Drafts (${draftCount})`], ['published', `Published (${pubCount})`]] as [key, label]}
       <button
         class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
@@ -238,10 +238,10 @@
 {:else}
   <div class="space-y-3">
     {#each paged as r (r.id)}
-      <div class="flex items-center gap-4 p-4 rounded-xl border" style="border-color:#2a2a2a; background:#141414;">
+      <div class="flex flex-wrap md:flex-nowrap items-start md:items-center gap-4 p-4 rounded-xl border" style="border-color:#2a2a2a; background:#141414;">
         <img src={poster(r.poster_path)} alt="" class="w-14 h-20 object-cover rounded-lg flex-none" style="box-shadow:0 4px 12px rgba(0,0,0,.4);" />
         <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2 mb-1">
+          <div class="flex flex-wrap md:flex-nowrap items-center gap-x-2 gap-y-1 mb-1">
             <span class="text-xs font-bold px-2 py-0.5 rounded-full"
               class:bg-green-900={r.status === 'published'} class:text-green-300={r.status === 'published'}
               class:bg-amber-900={r.status === 'draft'} class:text-amber-300={r.status === 'draft'}>
@@ -251,10 +251,10 @@
             {#if r.rt_score}<span class="text-xs text-green-400">🍅 {r.rt_score}</span>{/if}
             {#if r.box_office}<span class="text-xs text-amber-400">{r.box_office}</span>{/if}
           </div>
-          <div class="font-semibold text-white truncate">{r.headline}</div>
+          <div class="font-semibold text-white break-words md:truncate">{r.headline}</div>
           <div class="text-xs text-[#666] mt-1">Created {fmt(r.created_at)}{r.published_at ? ` · Published ${fmt(r.published_at)}` : ''}</div>
         </div>
-        <div class="flex items-center gap-2 flex-none">
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto flex-none">
           <a href={`/review/${r.slug}?preview=1`} target="_blank" rel="noopener"
              class="px-3 py-2 text-sm rounded-lg bg-[#222] text-white hover:bg-[#2e2e2e] transition-colors">Preview ↗</a>
           <button on:click={() => openEdit(r)}
@@ -362,5 +362,7 @@
   .edit-cancel{background:#222;color:#ccc;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:600}
   .edit-save{background:#e50914;color:#fff;border:none;padding:10px 24px;border-radius:10px;cursor:pointer;font-weight:700}
   .edit-save:disabled{opacity:.6}
-  @media(max-width:640px){.edit-grid{grid-template-columns:1fr 1fr}}
+  .edit-grid label,.edit-grid input{min-width:0}
+  .edit-grid input{width:100%}
+  @media(max-width:640px){.edit-grid{grid-template-columns:1fr 1fr}.edit-overlay{padding:16px 10px}.edit-head{padding:16px}.edit-body{padding:16px}.edit-foot{padding:14px 16px}}
 </style>
