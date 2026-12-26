@@ -121,12 +121,11 @@ export const GET: APIRoute = async ({ url, request }) => {
   const offset = (page - 1) * limit;
   const q = (url.searchParams.get('q') || '').trim();
 
-  // The plain list is read by the bot without a login; searching people's
-  // requests is for the admin page only.
-  if (q) {
-    const authError = requireAuth(request);
-    if (authError) return authError;
-  }
+  // The rows hold people's Telegram names and IP addresses, so the list is for
+  // the logged-in admin page and our own programs (they send X-Acquirer-Token:
+  // the bot's notification checker and the acquirer). Locked 26 Dec 2026.
+  const authError = acquirerTokenOk(request) ? null : requireAuth(request);
+  if (authError) return authError;
 
   try {
     let queryUrl = `${POSTGREST_URL}/content_requests?select=*&order=created_at.desc&offset=${offset}&limit=${limit}`;

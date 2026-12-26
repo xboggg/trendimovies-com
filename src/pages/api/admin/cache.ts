@@ -1,7 +1,13 @@
 import type { APIRoute } from 'astro';
 import { getCacheStats, clearCache, cleanupCache } from '../../../lib/cache';
+import { requireAuth } from '../../../lib/admin-auth';
 
+// CAREFUL: every action here reads the whole cache folder in one go (344,000+
+// files), which freezes the site for everybody until it finishes.
 export const GET: APIRoute = async ({ request }) => {
+  const authError = requireAuth(request);
+  if (authError) return authError;
+
   const url = new URL(request.url);
   const action = url.searchParams.get('action');
 

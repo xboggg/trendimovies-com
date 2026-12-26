@@ -77,7 +77,9 @@ assets that nginx serves directly).
   separate Telegram-bot service on port 8765. That service streams
   Telegram-hosted files transparently to the browser.
 - **Admin**: `/api/admin/*` is gated by an `ADMIN_SESSION_SECRET`
-  cookie. The admin can add/remove movies, sync from Telegram, edit
+  cookie, checked in `src/middleware.ts` and again in each file.
+  Reading `/api/requests` needs the same login or our programs' key;
+  sending a request (POST) is public. The admin can add/remove movies, sync from Telegram, edit
   metadata.
 
 ## Build & deploy

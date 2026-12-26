@@ -10,6 +10,16 @@ These instructions apply to the entire `trendimovies-com` repository.
 - Use transactions for related database writes and verify the exact affected rows afterward.
 - Do not expose credentials, tokens, session files, or private configuration in output, documentation, or commits.
 
+## Private addresses
+
+- `/api/requests` (reading), `/api/admin/*` and draft previews are locked. The
+  table of what is private is in
+  `DOCS/OPERATIONS.md`, "What is private". Keep it up to date.
+- A new endpoint outside `/api/admin/` is public by default. Never return
+  Telegram names, notes, IP addresses or drafts from it without a check.
+- Never open `/api/admin/cache` on the live site: it freezes the site.
+- This repository is public. Never write a key's value in it.
+
 ## Telegram movie assignments
 
 - Verify the movie identity with title, year, IMDb, and TMDB before assigning files. Do not guess when titles are ambiguous.

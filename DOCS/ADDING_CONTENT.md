@@ -52,9 +52,12 @@ src/pages/api/my-thing.ts        →   GET /api/my-thing
 src/pages/api/admin/my-thing.ts  →   GET /api/admin/my-thing (admin-gated)
 ```
 
-Admin routes inherit the admin auth middleware from
-`src/middleware.ts`. Anything under `/api/admin/*` requires a valid
-admin session cookie.
+Anything under `/api/admin/*` requires a valid admin session cookie:
+`src/middleware.ts` refuses it otherwise (since 26 Dec 2026), except
+`login` and `logout`. Still call `requireAuth(request)` first in the file
+itself. An endpoint OUTSIDE `/api/admin/` is public unless its own code
+checks, so never return names, notes, IP addresses or drafts from one
+without a check. See "What is private" in [OPERATIONS.md](OPERATIONS.md).
 
 ## Adding a UI component
 

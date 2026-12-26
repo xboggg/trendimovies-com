@@ -1,12 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSessionFromCookies } from '../../lib/admin-auth';
 import Comments from '../../components/Comments.svelte';
 
 const POSTGREST_URL = import.meta.env.PUBLIC_SUPABASE_URL || 'http://localhost:3001';
 const { slug } = Astro.params;
-const isPreview = Astro.url.searchParams.get('preview') === '1';
+// Drafts are shown to the logged-in admin only.
+const isPreview = Astro.url.searchParams.get('preview') === '1' && !!getSessionFromCookies(Astro.request.headers.get('cookie'));
 
-// Fetch the review by slug. Public: published only. ?preview=1: any status (admin).
+// Fetch the review by slug. Public: published only. ?preview=1 with the admin login: any status.
 let review: any = null;
 try {
   const statusFilter = isPreview ? '' : '&status=eq.published';

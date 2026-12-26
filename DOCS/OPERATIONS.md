@@ -102,11 +102,40 @@ Required keys:
 - `TMDB_API_KEY`            — server-only
 - `ADMIN_PASSWORD_HASH`     — bcrypt hash of admin password
 - `ADMIN_SESSION_SECRET`    — HMAC secret for admin session cookies
+- `ACQUIRER_TOKEN`          — key our own programs send as `X-Acquirer-Token`
 - `PORT=3000`
 - `HOST=127.0.0.1`
 
 Rotating `ADMIN_SESSION_SECRET` invalidates all admin sessions
 immediately — admin must re-login.
+
+## What is private (locked 26 Dec 2026)
+
+| Address | Who can open it |
+|---------|-----------------|
+| `GET /api/requests` (list and search) | admin login, or header `X-Acquirer-Token` |
+| `PATCH /api/requests` | admin login, or header `X-Acquirer-Token` |
+| `DELETE /api/requests` | admin login |
+| `POST /api/requests` (visitor form, bot) | everyone |
+| `/api/admin/*` except `login` and `logout` | admin login |
+| `/api/acquirer/*` | header `X-Acquirer-Token` |
+| `/blog/<slug>?preview=1`, `/review/<slug>?preview=1` | drafts only with the admin login |
+| `/guides-preview` | admin login |
+| `/docs/*.txt`, `/tm-player-test.html`, any `.bak` file | nobody (nginx 404) |
+| `/docs/TrendiMovies_Manual.pdf` (visitors' bot guide) | everyone |
+
+The static files are blocked by nginx because they are served before the
+site's code runs. The rules are in
+[nginx/private-paths.conf](nginx/private-paths.conf).
+
+**Two of our programs read the request list with the key:** the bot's
+notification checker (tells people their request is ready) and the
+acquirer. If `ACQUIRER_TOKEN` changes, change it for both of them too and
+restart the site, or those messages stop. Where each one keeps the key is
+in the private server runbook, not here (this repository is public).
+
+**Never open `/api/admin/cache` on the live site.** It reads the
+whole cache folder in one go and freezes the site for everybody.
 
 ## Database
 

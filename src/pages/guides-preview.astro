@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSessionFromCookies } from '../lib/admin-auth';
+// Design samples, for the logged-in admin only.
+if (!getSessionFromCookies(Astro.request.headers.get('cookie'))) return Astro.redirect('/404');
 const POSTGREST_URL = import.meta.env.PUBLIC_SUPABASE_URL || 'http://localhost:3001';
 
 let topics: any[] = [];

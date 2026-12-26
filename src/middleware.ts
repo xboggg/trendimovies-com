@@ -2,8 +2,11 @@
 //   1. their pages answer 410 Gone, and
 //   2. they are taken out of every film list the server gets from TMDB or from the site database.
 // If anything goes wrong in the filter, the original answer is passed through unchanged.
+//
+// Admin lock: everything under /api/admin/ needs the admin login, whether or not the file itself checks.
 import { defineMiddleware } from 'astro:middleware';
 import { hiddenTitles, isHiddenId, withoutHidden } from './lib/hidden-titles';
+import { requireAuth } from './lib/admin-auth';
 
 const SOURCES = [
   'https://api.themoviedb.org/',
@@ -51,6 +54,10 @@ function gone(type: string, body: string) {
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, searchParams } = context.url;
   const parts = pathname.toLowerCase().split('/').filter(Boolean);
+  if (parts[0] === 'api' && parts[1] === 'admin' && !(parts.length === 3 && ['login', 'logout'].includes(parts[2]))) {
+    const denied = requireAuth(context.request);
+    if (denied) return denied;
+  }
   // /movie/<number>   and the old /m/<slug>-<number> address
   const pageId = parts[0] === 'movie' ? parseInt(parts[1] || '', 10)
     : parts[0] === 'm' ? Number((parts[1] || '').match(/(\d+)$/)?.[1])
