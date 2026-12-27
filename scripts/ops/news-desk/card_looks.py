@@ -100,7 +100,7 @@ def draw(t):
         shutil.copy(os.path.join(HERE, 'card_shot.py'), d)
         with open(d + '/c.html', 'w', encoding='utf-8') as f:
             f.write('<!doctype html><meta charset=utf-8><body>' + {'premiere': premiere, 'podium': podium, 'versus': versus, 'birthday': birthday}[t['look']](t))
-        r = subprocess.run(['runuser', '-u', 'nobody', '--', 'env', '-i', 'PATH=/usr/bin:/bin', 'HOME=' + d, 'PLAYWRIGHT_BROWSERS_PATH=/opt/cine-cards/browsers',
+        r = subprocess.run(['/usr/sbin/runuser', '-u', 'nobody', '--', 'env', '-i', 'PATH=/usr/bin:/bin', 'HOME=' + d, 'PLAYWRIGHT_BROWSERS_PATH=/opt/cine-cards/browsers',
                             '/opt/cine-cards/bin/python', d + '/card_shot.py', d + '/c.html', d + '/c.jpg'], capture_output=True, text=True, timeout=100)
         if r.returncode:
             raise RuntimeError((r.stderr or r.stdout).strip()[-300:])
