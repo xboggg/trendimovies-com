@@ -4,11 +4,12 @@ import { searchMovies } from '../lib/tmdb';
 
 const POSTGREST_URL = import.meta.env.PUBLIC_SUPABASE_URL || 'http://localhost:3001';
 
-// Fetch box office data from database
+// Weekend top 10s confirmed in published reports (scripts/ops/news-desk/box_office_page.py).
+// Rows without `sources` are older data that is no longer shown.
 async function getBoxOfficeData() {
   try {
     const res = await fetch(
-      `${POSTGREST_URL}/box_office_weekly?order=week_start.desc,rank.asc&limit=100`,
+      `${POSTGREST_URL}/box_office_weekly?sources=not.is.null&order=week_start.desc,rank.asc&limit=100`,
       { headers: { 'Accept-Profile': 'public' }, signal: AbortSignal.timeout(10000) }
     );
     if (!res.ok) return [];
@@ -34,21 +35,7 @@ for (const entry of boxOfficeData) {
 // Get sorted week keys (most recent first)
 const weeks = Object.keys(weeklyData).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
 
-// If no data from DB, use hardcoded data
 const hasDbData = weeks.length > 0;
-
-const hardcodedData = [
-  { rank: 1, movie_title: 'Wuthering Heights', three_day_gross: 34800000, four_day_gross: 40000000, total_gross: 40000000, weeks_in_release: 1 },
-  { rank: 2, movie_title: 'GOAT', three_day_gross: 26000000, four_day_gross: 32000000, total_gross: 32000000, weeks_in_release: 1 },
-  { rank: 3, movie_title: 'Crime 101', three_day_gross: 15400000, four_day_gross: 17700000, total_gross: 17700000, weeks_in_release: 1 },
-  { rank: 4, movie_title: 'Send Help', three_day_gross: 8900000, four_day_gross: 10700000, total_gross: 49600000, weeks_in_release: 3 },
-  { rank: 5, movie_title: 'Solo Mio', three_day_gross: 6800000, four_day_gross: 8000000, total_gross: 18500000, weeks_in_release: 2 },
-  { rank: 6, movie_title: 'Zootopia 2', three_day_gross: 3700000, four_day_gross: 5000000, total_gross: 420600000, weeks_in_release: 9 },
-  { rank: 7, movie_title: 'Good Luck, Have Fun, Don\'t Die', three_day_gross: 3600000, four_day_gross: 4100000, total_gross: 4100000, weeks_in_release: 1 },
-  { rank: 8, movie_title: 'Avatar: Fire and Ash', three_day_gross: 3300000, four_day_gross: 3800000, total_gross: 396500000, weeks_in_release: 10 },
-  { rank: 9, movie_title: 'Iron Lung', three_day_gross: 3300000, four_day_gross: 3700000, total_gross: 37900000, weeks_in_release: 4 },
-  { rank: 10, movie_title: 'Dracula', three_day_gross: 3000000, four_day_gross: 3500000, total_gross: 9500000, weeks_in_release: 2 },
-];
 
 // Search TMDB for posters
 async function enrichWithPosters(entries: any[]) {
@@ -67,7 +54,22 @@ async function enrichWithPosters(entries: any[]) {
 
 const currentWeekData = hasDbData
   ? await enrichWithPosters(weeklyData[weeks[0]] || [])
-  : await enrichWithPosters(hardcodedData);
+  : [];
+const oneReport = (e: any) => !!e.sources && !e.sources.includes(',');
+const anyOneReport = currentWeekData.some(oneReport);
+const outlets = [...new Set(currentWeekData.flatMap((e: any) => (e.sources || '').split(', ')).filter(Boolean))]
+  .map((o) => (o === 'AP' ? 'The Associated Press' : o));
+
+function formatWeekend(start: string, end: string): string {
+  const f = (d: string, o: any) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+  return `${f(start, { month: 'short', day: 'numeric' })} to ${f(end, sameMonth ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}, ${end.slice(0, 4)}`;
+}
+
+const totalLine = (e: any) => [
+  e.total_gross ? `Total ${formatMoney(Number(e.total_gross))}` : (e.weeks_in_release === 1 ? 'Opening weekend' : ''),
+  e.weeks_in_release ? `Week ${e.weeks_in_release}` : '',
+].filter(Boolean).join(' · ');
 
 // Phone list: every bar is drawn relative to the biggest weekend number
 const topWeekend = Math.max(1, ...currentWeekData.map((e: any) => Number(e.three_day_gross) || 0));
@@ -81,14 +83,6 @@ function formatMoney(amount: number | null): string {
   if (amount >= 1000000000) return `$${(amount / 1000000000).toFixed(2)}B`;
   if (amount >= 1000000) return `$${(amount / 1000000).toFixed(1)}M`;
   return `$${amount.toLocaleString()}`;
-}
-
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  });
 }
 
 function getPosterUrl(path: string | null, size: string = 'w185'): string {
@@ -111,11 +105,11 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
           <span class="text-green-500">$</span> Weekend Box Office
         </h1>
         <p class="text-lg" style="color: var(--text-secondary);">
-          Track the highest-grossing films at the box office
+          The 10 highest-earning films in US and Canadian cinemas
         </p>
         {hasDbData && weeks[0] && (
           <p class="mt-2 text-sm font-medium text-green-500">
-            Latest: {formatDate(weeks[0])}
+            Weekend of {formatWeekend(weeks[0], currentWeekData[0].week_end)}
           </p>
         )}
       </div>
@@ -128,6 +122,9 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
       <span class="text-green-500">📊</span>
       This Week's Top 10
     </h2>
+    {!hasDbData && (
+      <p style="color: var(--text-secondary);">The latest weekend figures are being confirmed. Please check back soon.</p>
+    )}
 
     <!-- Phone list (under 768px): rank, name, weekend money, a bar drawn to scale, total + weeks, and a link to the film page.
          The table below is for wider screens, so nothing is squeezed on a phone. -->
@@ -155,7 +152,7 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
                   <span class="block h-full rounded-full" style={`width: ${barPct}%; background-color: #22c55e;`}></span>
                 </span>
                 <span class="flex justify-between items-center gap-3 mt-1.5 text-xs" style="color: var(--text-muted);">
-                  <span>Total {formatMoney(entry.total_gross)} · Week {entry.weeks_in_release || 1}</span>
+                  <span>{totalLine(entry)}{oneReport(entry) ? ' *' : ''}</span>
                   {entry.tmdb_id && <span class="font-bold text-green-500 whitespace-nowrap">View film ›</span>}
                 </span>
               </span>
@@ -184,7 +181,7 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
                 </span>
                 <a href={href} class="font-bold leading-tight hover:text-green-500 transition-colors" style="color: var(--text-primary); font-size: 16px;">{entry.movie_title}</a>
                 <p class="bo-money font-extrabold text-green-500 leading-none">{formatMoney(entry.three_day_gross)}</p>
-                <p class="text-xs" style="color: var(--text-muted);">Total {formatMoney(entry.total_gross)} · Week {entry.weeks_in_release || 1}</p>
+                <p class="text-xs" style="color: var(--text-muted);">{totalLine(entry)}</p>
                 {entry.four_day_gross ? <p class="text-xs" style="color: var(--text-muted);">4-day weekend {formatMoney(entry.four_day_gross)}</p> : null}
                 {href && (
                   <a
@@ -203,7 +200,7 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
         })}
       </div>
 
-      <div class="bo-cols text-sm pb-2" style="color: var(--text-muted);">
+      {hasDbData && <div class="bo-cols text-sm pb-2" style="color: var(--text-muted);">
         <span class="pl-1">#</span>
         <span></span>
         <span>Movie</span>
@@ -211,7 +208,7 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
         <span class="text-right">Total gross</span>
         <span class="text-center">Weeks</span>
         <span></span>
-      </div>
+      </div>}
       {restRows.map((entry) => {
         const href = entry.tmdb_id ? `/movie/${entry.tmdb_id}` : null;
         return (
@@ -226,13 +223,13 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
             </a>
             <a href={href} class="font-semibold hover:text-green-500 transition-colors min-w-0" style="color: var(--text-primary);">{entry.movie_title}</a>
             <span class="text-right font-semibold" style="color: var(--text-primary);">
-              {formatMoney(entry.three_day_gross)}
+              {formatMoney(entry.three_day_gross)}{oneReport(entry) ? ' *' : ''}
               {entry.four_day_gross ? <span class="block text-xs font-normal" style="color: var(--text-muted);">4-day {formatMoney(entry.four_day_gross)}</span> : null}
             </span>
-            <span class="text-right font-bold text-green-500">{formatMoney(entry.total_gross)}</span>
+            <span class="text-right font-bold text-green-500">{!entry.total_gross && entry.weeks_in_release === 1 ? 'New' : formatMoney(entry.total_gross)}</span>
             <span class="text-center">
               <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold" style="background-color: var(--bg-hover); color: var(--text-primary);">
-                {entry.weeks_in_release || 1}
+                {entry.weeks_in_release || '-'}
               </span>
             </span>
             <span class="text-right">
@@ -258,10 +255,10 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
         {weeks.slice(1, 6).map((weekKey) => (
           <div class="rounded-xl p-6" style="background-color: var(--bg-card); border: 1px solid var(--border);">
             <h3 class="text-lg font-bold mb-4" style="color: var(--text-primary);">
-              Week of {formatDate(weekKey)}
+              Weekend of {formatWeekend(weekKey, weeklyData[weekKey][0].week_end)}
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {weeklyData[weekKey].slice(0, 6).map((entry) => (
+              {weeklyData[weekKey].slice(0, 10).map((entry) => (
                 <a
                   href={entry.tmdb_id ? `/movie/${entry.tmdb_id}` : '#'}
                   class="flex items-center gap-3 p-3 rounded-lg transition-colors hover:bg-[var(--bg-hover)]"
@@ -275,7 +272,7 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
                   <div class="min-w-0 flex-1">
                     <p class="font-medium truncate" style="color: var(--text-primary);">{entry.movie_title}</p>
                     <p class="text-xs" style="color: var(--text-muted);">
-                      Weekend: {formatMoney(entry.three_day_gross)} | Total: {formatMoney(entry.total_gross)}
+                      Weekend: {formatMoney(entry.three_day_gross)}{entry.total_gross ? ` | Total: ${formatMoney(Number(entry.total_gross))}` : ''}
                     </p>
                   </div>
                 </a>
@@ -294,13 +291,14 @@ function getPosterUrl(path: string | null, size: string = 'w185'): string {
         About Box Office Data
       </h3>
       <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
-        Box office data is updated weekly every Monday with the latest weekend earnings.
-        The 3-day weekend covers Friday through Sunday, while the 4-day weekend includes
-        Monday for holiday weekends. Total gross represents the cumulative domestic earnings
-        since the film's theatrical release.
+        Updated every Sunday evening or Monday. The weekend runs from Friday to Sunday and covers
+        cinemas in the US and Canada. Figures are studio estimates, so final numbers can differ a little.
+        We list a figure once two separate news reports agree on it. Total is what the film has earned in
+        the US and Canada since it opened.
       </p>
       <p class="text-xs mt-4" style="color: var(--text-muted);">
-        Data source: The Numbers / Box Office Mojo
+        {outlets.length > 0 && <>Figures reported by {outlets.join(' and ')}. </>}Posters from TMDB.
+        {anyOneReport && <> * Given by one report only.</>}
       </p>
     </div>
   </section>

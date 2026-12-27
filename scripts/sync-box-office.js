@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 /**
+ * RETIRED 2026-12-27: do not run. The Numbers does not allow copying its charts.
+ * Replaced by scripts/ops/news-desk/box_office_page.py.
+ *
  * Box Office Sync Script
  * Scrapes weekend box office data from The Numbers and stores in PostgreSQL
  * Run weekly on Monday via cron: 0 8 * * 1 node /var/www/trendimovies/scripts/sync-box-office.js

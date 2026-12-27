@@ -705,13 +705,13 @@ const topMovies = _topMoviesYear.slice(0, 20).map((m: any) => {
 async function getBoxOfficeData() {
   try {
     const res = await fetch(
-      `${POSTGREST_URL}/box_office_weekly?order=week_start.desc,rank.asc&limit=15`
+      `${POSTGREST_URL}/box_office_weekly?sources=not.is.null&order=week_start.desc,rank.asc&limit=15`
     );
     if (!res.ok) return [];
     const data = await res.json();
     if (data.length === 0) return [];
     const latestWeek = data[0].week_start;
-    return data.filter(d => d.week_start === latestWeek).slice(0, 7).map(d => ({
+    return data.filter(d => d.week_start === latestWeek).slice(0, 10).map(d => ({
       rank: d.rank,
       title: d.movie_title,
       weekend_gross: d.three_day_gross ? `$${(d.three_day_gross / 1000000).toFixed(1)}M` : "-",
@@ -758,6 +758,7 @@ const boxOfficeData = await _boxOfficeDataP;
 
 // Search TMDB for box office movies to get posters
 const boxOfficeWithPosters = await Promise.all(boxOfficeData.map(async (entry) => {
+  if (entry.tmdb_id && entry.poster_path) return entry; // the weekly update already matched the film
   try {
     const result = await searchMovies(entry.title, 1);
     if (result.results && result.results.length > 0) {

@@ -636,7 +636,7 @@
         {:else if activeTab === 'boxoffice'}
           <!-- Box Office List -->
           <div class="space-y-2">
-            {#each boxOffice.slice(0, 7) as entry, i}
+            {#each boxOffice.slice(0, 10) as entry, i}
               <a
                 href={entry.tmdb_id ? `/movie/${entry.tmdb_id}` : '/box-office'}
                 class="flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-[var(--bg-hover)]"
