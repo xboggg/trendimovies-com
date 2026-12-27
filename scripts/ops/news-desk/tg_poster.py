@@ -11,7 +11,7 @@ Safety rules:
   - nothing published BEFORE the switch was turned on is ever posted (no flood on day one)
   - only items published within max_age_hours (so older catch-up stories with their original dates never go out)
   - at most daily_cap posts per 24 hours and min_gap_minutes between posts, one post per run
-  - picture required (TMDB / official trailer picture); source is credited in every news post
+  - picture required (TMDB / official trailer picture); source is credited in every news post, TMDB on every TMDB picture
   - films on the takedown list are never posted
 Usage:  python3 tg_poster.py [--dry-run]
 """
@@ -69,6 +69,11 @@ def blog_cover(c):
     if not c:
         return ''
     return c if c.startswith('http') else 'https://image.tmdb.org/t/p/w780' + c
+
+
+def image_credit(photo):
+    # TMDB asks for attribution; trailer stills and other pictures get no TMDB line
+    return '\n🖼 <i>Image: TMDB</i>' if urllib.parse.urlparse(photo or '').hostname == 'image.tmdb.org' else ''
 
 
 def esc(t):
@@ -152,7 +157,7 @@ def main():
         if tmdb_id and int(tmdb_id) in td:
             continue
         url = f"{SITE}/news/{slug}?utm_source=telegram&utm_medium=channel&utm_campaign=news"
-        cap_txt = f"<b>{esc(cut(title, 120))}</b>\n\n{esc(cut(summ, 260))}\n\n📰 {esc(src or '')} · {esc(CATS.get(cat, 'News'))}\n👉 <a href=\"{url}\">Read more on TrendiMovies</a>"
+        cap_txt = f"<b>{esc(cut(title, 120))}</b>\n\n{esc(cut(summ, 260))}\n\n📰 {esc(src or '')} · {esc(CATS.get(cat, 'News'))}{image_credit(cover)}\n👉 <a href=\"{url}\">Read more on TrendiMovies</a>"
         cands.append((pub, 'news', i, cover, cap_txt, title))
     cur.execute("""SELECT b.id, b.slug, b.title, b.deck, b.cover_image, b.published_at, b.related_tmdb_id
                    FROM blog_posts b LEFT JOIN tg_posts t ON t.kind='blog' AND t.item_id=b.id
@@ -162,8 +167,9 @@ def main():
         if tmdb_id and int(tmdb_id) in td:
             continue
         url = f"{SITE}/blog/{slug}?utm_source=telegram&utm_medium=channel&utm_campaign=blog"
-        cap_txt = f"✍️ <b>{esc(cut(title, 120))}</b>\n\n{esc(cut(deck, 260))}\n\n👉 <a href=\"{url}\">Read the full post on TrendiMovies</a>"
-        cands.append((pub, 'blog', i, blog_cover(cover), cap_txt, title))
+        photo = blog_cover(cover)
+        cap_txt = f"✍️ <b>{esc(cut(title, 120))}</b>\n\n{esc(cut(deck, 260))}\n{image_credit(photo)}\n👉 <a href=\"{url}\">Read the full post on TrendiMovies</a>"
+        cands.append((pub, 'blog', i, photo, cap_txt, title))
 
     if not cands:
         log('nothing new to post')
