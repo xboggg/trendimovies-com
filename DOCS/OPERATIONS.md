@@ -223,7 +223,16 @@ running away (added 2026-06-11, see DISASTER_RECOVERY.md):
   run. Without this, the deep pass re-hit the TMDB API thousands of
   times for the same missing seasons.
 
+Other jobs with their own page: the weekend box office ([BOX_OFFICE.md](BOX_OFFICE.md)) and the news
+collector, channel poster and channel cards ([NEWS_DESK.md](NEWS_DESK.md)).
+
 ## Troubleshooting
+
+### The site opens for everyone except one person
+
+The server's automatic protection has probably blocked that person's address. A plain command-line request
+(such as `curl`) to the public site is enough to cause it, and the block can last days. Removing a block and the
+never-block list are described in the private runbook. A home address can change; the list then needs the new one.
 
 ### Site intermittently unreachable / `ERR_CONNECTION_TIMED_OUT`
 

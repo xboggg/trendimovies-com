@@ -20,6 +20,12 @@ These instructions apply to the entire `trendimovies-com` repository.
 - Never open `/api/admin/cache` on the live site: it freezes the site.
 - This repository is public. Never write a key's value in it.
 
+## Box office and the Telegram news channel
+
+- Box office lists show 10 films, from reports that agree. Never copy The Numbers or Box Office Mojo. See `DOCS/BOX_OFFICE.md`.
+- The channel Cine Republic never gets movie files, or links to files or to bots, groups or channels that share them. Its cards post without approval, so keep the checks strict. See `DOCS/NEWS_DESK.md`.
+- Do not test the public site with a plain command-line request such as `curl`: the server can block the address for days. Use a browser, or test on the server through localhost.
+
 ## Telegram movie assignments
 
 - Verify the movie identity with title, year, IMDb, and TMDB before assigning files. Do not guess when titles are ambiguous.
