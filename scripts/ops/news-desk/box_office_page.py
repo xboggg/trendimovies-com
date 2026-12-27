@@ -4,7 +4,7 @@
 The Associated Press list (read on ABC News) and Deadline's Sunday chart are read with plain code. A film counts as
 confirmed when both give the same weekend figure within 5%. The week is saved only when all ten films are confirmed.
 On the last try (--final) up to five films below fifth place may rest on one report; the page marks those.
-Runs from cron on Sunday evening and Monday. Replaces scripts/sync-box-office.js, which copied The Numbers.
+Runs from cron on Sunday evening and Monday, the last time before the Telegram card (19:00 UTC), which shows the same list. Replaces scripts/sync-box-office.js, which copied The Numbers.
 
   --dry-run   show the result, save nothing        --sunday YYYY-MM-DD   another weekend
 """

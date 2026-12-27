@@ -8,7 +8,8 @@ Cards for the Telegram channel, posted without approval (times are Ghana time = 
 Safety rules (a topic that breaks one is dropped and the next one is tried):
   - every box office number must agree in TMDB and Wikipedia (within 5%), and the order must be the same in both
   - critics' scores come from Rotten Tomatoes through OMDb; if one film has none, viewer scores are used
-  - weekend numbers must be the same in two news reports; the list stops at the first film that is not confirmed
+  - the weekend top 10 is the one box_office_page.py confirmed for the website; a film with only one report is marked.
+    Without it, a shorter list is read from the reports and stops at the first film that two of them do not confirm
   - birthdays: living adults only, and Wikidata and TMDB must give the same date
   - viewer scores need enough votes, and films need to have been out for a while
   - no film on the takedown list, no topic repeated, no film shown again too soon
@@ -36,7 +37,7 @@ def slot(now):
 W, H = 1080, 1350
 CREAM, GOLD, RED, RED2, DARK, SOFT = '#f6e7c8', '#f2b632', '#7a1420', '#4d0b14', '#120508', '#cdbb98'
 MARK = ['🔥', '❤️', '👍', '😱', '🤩']                       # all of them are free Telegram reactions
-MEDAL = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣']
+MEDAL = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟']
 SKIP_PEOPLE = {'woody allen', 'roman polanski', 'bryan singer', 'victor salva', 'harvey weinstein', 'kevin spacey', 'bill cosby', 'nate parker',
                'danny masterson', 'jonathan majors', 'armie hammer', 'ezra miller', 'jeffrey jones', 'stephen collins', 'marilyn manson'}
 SKIP_GENRES = {99, 10402, 10770}                          # documentary, music, TV movie
@@ -203,7 +204,7 @@ def year_table(y):
 # ------------------------------------------------------------ topics
 class Ctx:
     def __init__(self, conn, rnd):
-        self.rnd, self.down = rnd, tg.taken_down()
+        self.conn, self.rnd, self.down = conn, rnd, tg.taken_down()
         c = conn.cursor()
         c.execute("SELECT topic_key, kind, film_ids, created_at::date FROM tg_compare_posts WHERE status <> 'failed' ORDER BY created_at DESC")
         self.past = c.fetchall()
@@ -510,6 +511,59 @@ REPORT:
     return out
 
 
+def weekend_span(sunday):
+    fr = sunday - datetime.timedelta(days=2)
+    return f'{fr.day}–{sunday.day} {sunday:%B}' if fr.month == sunday.month else f'{fr.day} {fr:%B} – {sunday.day} {sunday:%B}'
+
+
+def usd(v):
+    return f'${v / 1e6:.1f}M'.replace('.0M', 'M')
+
+
+def weekend_caption(first, span, lines):
+    return (f"🍿 <b>Weekend box office: {tg.esc(first)} is number 1!</b>\nUS and Canada, {span}\n\n{lines}\n\n<i>Studio estimates</i>\n\n"
+            "💬 <b>Did you go to the cinema this weekend?</b>\n🔥 Yes\n😱 Not this time")
+
+
+def make_top10(ctx, sunday):
+    """The confirmed top 10 that the website shows."""
+    if ctx.used(f'weekend:{sunday}', 30):
+        raise Drop('used before')
+    q = ctx.conn.cursor()
+    q.execute('SELECT rank, movie_title, tmdb_id, poster_path, three_day_gross, sources FROM box_office_weekly '
+              'WHERE week_end=%s AND sources IS NOT NULL ORDER BY rank', (sunday,))
+    got = q.fetchall()
+    gross_ = [float(r[4] or 0) for r in got]
+    if [r[0] for r in got] != list(range(1, 11)) or not gross_[-1] or gross_ != sorted(gross_, reverse=True) or not got[0][2]:
+        raise Drop(f'no confirmed top 10 for the weekend ending {sunday}')
+    if {r[2] for r in got} & ctx.down:
+        raise Drop('a film is on the takedown list')
+    rows, posters, lines, used = [], [], [], []
+    for i, (_, title, tid, poster, _, src) in enumerate(got):
+        m = movie(tid) if tid else {'title': title}
+        try:
+            poster = pic(m, 'posters')
+        except Drop:
+            pass                                               # small films: the website's poster, or none
+        try:
+            back = pic(m)
+        except Drop:
+            back = m.get('backdrop_path') or poster
+            if i == 0 and not m.get('backdrop_path'):
+                raise
+        star = '' if ',' in src else '*'
+        rows.append((title, '', usd(gross_[i]) + star, back))
+        posters.append(poster)
+        lines.append(f"{MEDAL[i]} {tg.esc(title)} · <b>{usd(gross_[i])}</b>{star}")
+        used += [s for s in src.split(', ') if s not in used]
+    source = (' and ' if len(used) < 3 else ', ').join(used) + (' (* one report)' if any(',' not in r[5] for r in got) else '')
+    span = weekend_span(sunday)
+    # only the first five count as "shown", so that the other cards keep enough films to choose from
+    return dict(kind='weekend', key=f'weekend:{sunday}', ids=[r[2] for r in got[:5] if r[2]], title='WEEKEND TOP 10', sub=f'US and Canada, {span}',
+                look='top10', kick=f'US and Canada · {span}', h1=('Weekend top 10',), rows=rows, posters=posters, nums=gross_, source=source,
+                caption=weekend_caption(got[0][1], span, '\n'.join(lines)))
+
+
 def make_weekend(ctx, sunday):
     if ctx.used(f'weekend:{sunday}', 30):
         raise Drop('used before')
@@ -540,16 +594,12 @@ def make_weekend(ctx, sunday):
         raise Drop(f'only {len(films)} weekend figures confirmed')
     if set(m['id'] for m, _ in films) & ctx.down:
         raise Drop('a film is on the takedown list')
-    fr = sunday - datetime.timedelta(days=2)
-    span = f'{fr.day}–{sunday.day} {sunday:%B}' if fr.month == sunday.month else f'{fr.day} {fr:%B} – {sunday.day} {sunday:%B}'
-
-    def usd(v):
-        return f'${v / 1e6:.1f}M'.replace('.0M', 'M')
+    span = weekend_span(sunday)
     lines = '\n'.join(f"{MEDAL[i]} {tg.esc(m['title'])} · <b>{usd(g)}</b>" for i, (m, g) in enumerate(films))
     return dict(kind='weekend', key=f'weekend:{sunday}', ids=[m['id'] for m, _ in films], title='WEEKEND BOX OFFICE', sub=f'US and Canada, {span}',
                 look='premiere', kick=f'US and Canada · {span}', h1=('Weekend', 'box office'), rows=[(m['title'], '', usd(g), pic(m)) for m, g in films],
                 posters=[pic(m, 'posters') for m, _ in films], nums=[g for _, g in films], source=', '.join(used),
-                caption=f"🍿 <b>Weekend box office: {tg.esc(films[0][0]['title'])} is number 1!</b>\nUS and Canada, {span}\n\n{lines}\n\n<i>Studio estimates</i>\n\n💬 <b>Did you go to the cinema this weekend?</b>\n🔥 Yes\n😱 Not this time")
+                caption=weekend_caption(films[0][0]['title'], span, lines))
 
 
 def topics(ctx, kind):
@@ -557,7 +607,9 @@ def topics(ctx, kind):
     if kind == 'birthday':
         yield from birthday_jobs(ctx)
     elif kind == 'weekend':
-        yield lambda: make_weekend(ctx, TODAY - datetime.timedelta(days=(TODAY.weekday() + 1) % 7))
+        sunday = TODAY - datetime.timedelta(days=(TODAY.weekday() + 1) % 7)
+        yield lambda: make_top10(ctx, sunday)
+        yield lambda: make_weekend(ctx, sunday)
         if TODAY.weekday() == 0:                               # numbers not confirmed: another box office card instead
             yield from topics(ctx, 'box')
     elif kind == 'box':
@@ -696,10 +748,10 @@ def draw_rows(t):
         if i:
             d.rectangle((0, y0 - 5, W, y0 - 1), fill=GOLD)
         col = GOLD if i == 0 else CREAM
-        v = tall(val, 104 if n > 3 else 128, col, 300)
+        v = tall(val, 72 if n > 5 else 104 if n > 3 else 128, col, 300)
         im.paste(v, (W - 56 - v.width, y0 + (h - v.height) // 2), v)
         room = W - 56 - 300 + (300 - v.width) - 24 - 490
-        f, lines = fit(name, 40, room, 3)
+        f, lines = fit(name, *((34, room, 2) if n > 5 else (40, room, 3)))
         lh = f.size * 1.14
         hh = lh * len(lines) + (34 if small else 0)
         y = y0 + (h - hh) / 2
@@ -752,7 +804,7 @@ def build(ctx, kind, only=None):
     if only:
         k, v = only.split(':', 1)
         jobs = [{'year': lambda: make_year(ctx, int(v)), 'franchise': lambda: make_franchise(ctx, int(v)), 'vs': lambda: make_versus(ctx, *map(int, v.split('-'))),
-                 'director': lambda: make_person(ctx, k, int(v), tmdb(f'/person/{v}')['name']), 'weekend': lambda: make_weekend(ctx, datetime.date.fromisoformat(v)), 'star': lambda: make_person(ctx, k, int(v), tmdb(f'/person/{v}')['name'])}[k]]
+                 'director': lambda: make_person(ctx, k, int(v), tmdb(f'/person/{v}')['name']), 'weekend': lambda: make_top10(ctx, datetime.date.fromisoformat(v)), 'star': lambda: make_person(ctx, k, int(v), tmdb(f'/person/{v}')['name'])}[k]]
     else:
         jobs = topics(ctx, kind)
     down = 0

@@ -38,6 +38,19 @@ def premiere(t):
 <img class=bg src="{img(t['rows'][0][3], 'original')}"><div class=gr></div><div class=hd><div class=k data-fit>{e(t['kick'].upper())}</div><div class="a gold" data-fit>{e(t['h1'][0])}</div><div class="a gold" data-fit>{e(t['h1'][1])}</div></div><div class=rs>{rows}</div>{foot(t)}'''
 
 
+def top10(t):
+    """Ten rows; the coloured part of each row shows its share of the first film's money."""
+    rows = ''.join(f'''<div class="r{' one' if i == 0 else ''}"><u style="width:{max(1, 100 * v / t['nums'][0]):.1f}%;background:linear-gradient(90deg,{BARS[i % 5]})"></u><div class="num n">{i + 1}</div>{f'<img src="{img(po, "w185")}">' if po else '<s></s>'}
+<div class=t data-fit=78>{e(name)}</div><div class="num v">{e(val)}</div></div>''' for i, ((name, small, val, _), po, v) in enumerate(zip(t['rows'], t['posters'], t['nums'])))
+    return f'''<style>{CSS}.bg{{position:absolute;left:0;top:0;width:1080px;height:608px;object-fit:cover;object-position:50% 25%;filter:saturate(1.3) contrast(1.08)}}
+.gr{{position:absolute;inset:0;background:radial-gradient(700px 480px at 90% 3%,#ff7a1866,transparent 70%),radial-gradient(900px 700px at 0 70%,#0a84ff3d,transparent 70%),radial-gradient(800px 600px at 100% 100%,#a64bff33,transparent 70%),linear-gradient(180deg,#07060d33 0,#07060d00 12%,#07060d99 27%,#07060df2 38%,#07060d 45%)}}
+.hd{{position:absolute;left:52px;width:976px;bottom:954px}}.k{{font-weight:800;letter-spacing:6px;color:#ffc53d;font-size:27px;white-space:nowrap;text-shadow:0 2px 10px #000}}.hd .a{{font-size:138px;line-height:1.14}}
+.rs{{position:absolute;left:40px;right:40px;top:410px;display:grid;gap:7px}}.r{{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;height:74px;padding:0 26px 0 14px;border-radius:16px;background:#ffffff17;border:1px solid #ffffff2b}}.r.one{{height:92px;border:2px solid #ffc53d}}
+.r u{{position:absolute;left:0;top:0;bottom:0;opacity:.42}}.r>*:not(u){{position:relative}}.n{{width:46px;text-align:center;font-size:36px;color:#ffc53d}}.r img,.r s{{height:64px;width:43px;object-fit:cover;border-radius:6px;box-shadow:0 3px 10px #000a;background:#ffffff22}}.one img{{height:80px;width:54px}}
+.t{{flex:1;min-width:0;font-weight:800;font-size:33px;line-height:1.1;text-shadow:0 2px 8px #000b}}.one .t{{font-size:40px}}.v{{font-size:44px;text-shadow:0 2px 8px #000b}}.one .v{{font-size:58px;color:#ffd25e}}</style>
+<img class=bg src="{img(t['rows'][0][3], 'original')}"><div class=gr></div><div class=hd><div class=k data-fit>{e(t['kick'].upper())}</div><div class="a gold" data-fit>{e(t['h1'][0])}</div></div><div class=rs>{rows}</div>{foot(t)}'''
+
+
 def sky(t):
     a, b, c, d = SKIES[zlib.crc32(t['key'].encode()) % len(SKIES)]
     return f'''body{{background:radial-gradient(900px 700px at 12% 0,{a},transparent 66%),radial-gradient(900px 800px at 100% 18%,{b},transparent 62%),radial-gradient(1000px 900px at 50% 100%,{c},transparent 66%),{d}}}
@@ -99,7 +112,7 @@ def draw(t):
             shutil.copy(os.path.join(HERE, 'fonts', f), d)
         shutil.copy(os.path.join(HERE, 'card_shot.py'), d)
         with open(d + '/c.html', 'w', encoding='utf-8') as f:
-            f.write('<!doctype html><meta charset=utf-8><body>' + {'premiere': premiere, 'podium': podium, 'versus': versus, 'birthday': birthday}[t['look']](t))
+            f.write('<!doctype html><meta charset=utf-8><body>' + {'premiere': premiere, 'top10': top10, 'podium': podium, 'versus': versus, 'birthday': birthday}[t['look']](t))
         r = subprocess.run(['/usr/sbin/runuser', '-u', 'nobody', '--', 'env', '-i', 'PATH=/usr/bin:/bin', 'HOME=' + d, 'PLAYWRIGHT_BROWSERS_PATH=/opt/cine-cards/browsers',
                             '/opt/cine-cards/bin/python', d + '/card_shot.py', d + '/c.html', d + '/c.jpg'], capture_output=True, text=True, timeout=100)
         if r.returncode:
