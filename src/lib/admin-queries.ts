@@ -1,3 +1,5 @@
+import { andPattern, hasAnd } from './same-words';
+
 const POSTGREST_URL = import.meta.env.PUBLIC_SUPABASE_URL || 'http://localhost:3001';
 
 interface FetchOptions {
@@ -211,8 +213,9 @@ export async function getMovies(options: {
   let countUrl = `${POSTGREST_URL}/movies?select=count`;
 
   if (search) {
-    queryUrl += `&title=ilike.*${encodeURIComponent(search)}*`;
-    countUrl += `&title=ilike.*${encodeURIComponent(search)}*`;
+    const find = hasAnd(search) ? `imatch.${encodeURIComponent(andPattern(search))}` : `ilike.*${encodeURIComponent(search)}*`;
+    queryUrl += `&title=${find}`;
+    countUrl += `&title=${find}`;
   }
 
   const cleanYear = year.trim().match(/^\d{4}$/) ? year.trim() : '';
@@ -282,8 +285,9 @@ export async function getSeries(options: {
 
   if (search) {
     const cleanSearch = search.replace(/[%_]/g, '\\$&').replace(/\s+/g, '*');
-    queryUrl += `&title=ilike.*${cleanSearch}*`;
-    countUrl += `&title=ilike.*${cleanSearch}*`;
+    const find = hasAnd(search) ? `imatch.${encodeURIComponent(andPattern(search, { gap: '.*' }))}` : `ilike.*${cleanSearch}*`;
+    queryUrl += `&title=${find}`;
+    countUrl += `&title=${find}`;
   }
 
   const cleanYear = year.trim().match(/^\d{4}$/) ? year.trim() : '';

@@ -1,19 +1,14 @@
 import type { APIRoute } from 'astro';
 import { searchMulti, searchMovies, searchTV } from '../../lib/tmdb';
+import { searchLocal } from '../../lib/local-search';
+import { hasAnd, spellOut } from '../../lib/same-words';
 
 const POSTGREST_URL = import.meta.env.PUBLIC_SUPABASE_URL || 'http://localhost:3001';
 
 async function searchLocalDB(query: string, type: string = 'all'): Promise<any[]> {
   try {
-    const response = await fetch(`${POSTGREST_URL}/rpc/search_local`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ search_query: query, search_type: type, result_limit: 20 }),
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) return [];
-    const data = await response.json();
-    return (data || []).map((item: any) => ({
+    const data = await searchLocal(query, type, 20, AbortSignal.timeout(5000));
+    return data.map((item: any) => ({
       id: item.tmdb_id,
       tmdb_id: item.tmdb_id,
       title: item.title,
@@ -137,7 +132,11 @@ export const GET: APIRoute = async ({ url }) => {
       const norm = (v: any) => String(v || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
       const q = norm(query);
       if (q.length >= 3) {
-        const matches = (r: any) => [norm(r.title), norm(r.original_title)].some((n) => n && n.includes(q));
+        const same = hasAnd(query) ? norm(spellOut(query)) : '';
+        const matches = (r: any) => [r.title, r.original_title].some((t) => {
+          const n = norm(t);
+          return (n && n.includes(q)) || (same && t && norm(spellOut(t)).includes(same));
+        });
         results = [...results.filter(matches), ...results.filter((r: any) => !matches(r))];
       }
     }

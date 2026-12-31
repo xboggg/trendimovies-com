@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { requireAuth } from '../../../lib/admin-auth';
+import { searchLocal } from '../../../lib/local-search';
 
 const POSTGREST_URL = import.meta.env.PUBLIC_SUPABASE_URL || 'http://localhost:3001';
 
@@ -45,12 +46,7 @@ export const GET: APIRoute = async ({ request, url }) => {
       // final list can be ordered by relevance instead of upload order.
       if (!contentType || contentType === 'movie') {
         if (isTextSearch) {
-          const rpcRes = await fetch(`${POSTGREST_URL}/rpc/search_local`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept-Profile': 'public' },
-            body: JSON.stringify({ search_query: search, search_type: 'movie', result_limit: 100 })
-          });
-          const matchingMovies = await rpcRes.json();
+          const matchingMovies = await searchLocal(search, 'movie', 100);
           if (Array.isArray(matchingMovies)) {
             for (const m of matchingMovies) {
               if (m.sim < SEARCH_SIM_THRESHOLD) continue;
@@ -75,12 +71,7 @@ export const GET: APIRoute = async ({ request, url }) => {
         const seriesRelevance = new Map<number, number>();
 
         if (isTextSearch) {
-          const rpcRes = await fetch(`${POSTGREST_URL}/rpc/search_local`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept-Profile': 'public' },
-            body: JSON.stringify({ search_query: search, search_type: 'series', result_limit: 50 })
-          });
-          const matchingSeries = await rpcRes.json();
+          const matchingSeries = await searchLocal(search, 'series', 50);
           if (Array.isArray(matchingSeries)) {
             for (const s of matchingSeries) {
               if (s.sim < SEARCH_SIM_THRESHOLD) continue;

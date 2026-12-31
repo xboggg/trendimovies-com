@@ -10,6 +10,7 @@ function _apiAuth(extra?: Record<string, string>): Record<string, string> {
 }
 import type { APIRoute } from 'astro';
 import { requireAuth } from '../../lib/admin-auth';
+import { andPattern, hasAnd } from '../../lib/same-words';
 
 const POSTGREST_URL = import.meta.env.PUBLIC_SUPABASE_URL || 'http://localhost:3001';
 
@@ -91,8 +92,12 @@ async function searchFilter(text: string): Promise<string> {
   const words = text.replace(/\*/g, ' ').trim().slice(0, 100).split(/\s+/).filter(Boolean);
   if (!words.length) return '';
   const pattern = '*' + words.map((w) => w.replace(/[\\%_]/g, '\\$&')).join('*') + '*';
-  const quoted = '"' + pattern.replace(/[\\"]/g, '\\$&') + '"';
-  const parts = [`title.ilike.${quoted}`, `notes.ilike.${quoted}`];
+  const quote = (s: string) => '"' + s.replace(/[\\"]/g, '\\$&') + '"';
+  // "&" and "and" find each other in titles; the notes stay as typed.
+  const [how, titlePattern] = hasAnd(words.join(' '))
+    ? ['imatch', andPattern(words.join(' '), { gap: '.*' })]
+    : ['ilike', pattern];
+  const parts = [`title.${how}.${quote(titlePattern)}`, `notes.ilike.${quote(pattern)}`];
   try {
     const linkedRes = await fetch(
       `${POSTGREST_URL}/content_requests?tmdb_id=not.is.null&select=tmdb_id`,
@@ -102,7 +107,7 @@ async function searchFilter(text: string): Promise<string> {
     const ids = [...new Set(linked.map((r: any) => r.tmdb_id))];
     if (ids.length) {
       const movieRes = await fetch(
-        `${POSTGREST_URL}/movies?tmdb_id=in.(${ids.join(',')})&title=ilike.${encodeURIComponent(pattern)}&select=tmdb_id`,
+        `${POSTGREST_URL}/movies?tmdb_id=in.(${ids.join(',')})&title=${how}.${encodeURIComponent(titlePattern)}&select=tmdb_id`,
         { headers: { 'Accept-Profile': 'public' } }
       );
       const found = movieRes.ok ? await movieRes.json() : [];
@@ -286,6 +291,16 @@ export const PATCH: APIRoute = async ({ request }) => {
         const matchData = await matchRes.json();
         if (Array.isArray(matchData) && matchData.length > 0) {
           matchedTmdbId = matchData[0].tmdb_id;
+        } else if (yearFilter && hasAnd(reqRow.title)) {
+          // Same title with "&" for "and" or the other way round. Only with a
+          // year, and only when exactly one title fits: "You & Me" and "You
+          // and Me" are different films.
+          const spelledRes = await fetch(
+            `${POSTGREST_URL}/${table}?title=imatch.${encodeURIComponent(andPattern(reqRow.title, { whole: true }))}${yearFilter}&select=tmdb_id&limit=2`,
+            { headers: { 'Accept-Profile': 'public' } }
+          );
+          const spelled = await spelledRes.json();
+          if (Array.isArray(spelled) && spelled.length === 1) matchedTmdbId = spelled[0].tmdb_id;
         }
       }
 

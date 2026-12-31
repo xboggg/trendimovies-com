@@ -286,3 +286,12 @@ change.
 
 To test the public site past Cloudflare's bot block, send the trusted
 monitor UA: `-H 'User-Agent: TrendiOps-Monitor/1.0 (b0c1ef67b9618b2b)'`.
+
+## "&" and "and" in searches
+
+Every title search treats "&" and "and" as the same word. The rule lives only
+in `src/lib/same-words.ts`; our own catalogue is searched through
+`src/lib/local-search.ts`. Searches with neither word behave as before.
+Check: `node --test scripts/ops/test-same-words.mjs` (it also fails when a new
+title search is written without the rule). A request is linked to the other
+spelling only when it has a year and exactly one title fits.
